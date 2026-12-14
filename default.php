@@ -8,6 +8,10 @@ $config = require __DIR__ . '/inc/config.php';
 require __DIR__ . '/inc/i18n.php';
 $englishPages = require __DIR__ . '/inc/pages.php';
 $infoPages = require __DIR__ . '/inc/info-pages.php';
+require __DIR__ . '/inc/icons.php';
+
+// The mark: a large frame with the smaller frame it compresses into.
+$brandMark = '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>';
 
 function e($s)
 {
@@ -128,7 +132,7 @@ if ($slug !== '') {
       <link rel="alternate" hreflang="x-default" href="<?php echo e($alternates['en']); ?>" />
     <?php endif; ?>
   <?php endif; ?>
-  <meta name="theme-color" content="#4361ee" />
+  <meta name="theme-color" content="#1a2a6c" />
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo e($config['ga_id']); ?>"></script>
@@ -169,11 +173,10 @@ if ($slug !== '') {
   <meta name="twitter:description" content="<?php echo e($page['description']); ?>">
   <meta name="twitter:image" content="<?php echo e($ogImage); ?>">
 
-  <!-- Icons load without blocking the first paint -->
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-  <link rel="stylesheet" href="/styles/index.css?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/styles/index.css?v=4" />
   <?php foreach ($schema as $s): ?>
     <script type="application/ld+json"><?php echo json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?></script>
   <?php endforeach; ?>
@@ -182,14 +185,15 @@ if ($slug !== '') {
 <body class="<?php echo $isTool ? 'is-tool' : 'is-info'; ?>">
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?php echo e($config['gtm_id']); ?>" height="0" width="0"
       style="display:none;visibility:hidden"></iframe></noscript>
+  <?php echo icon_sprite(); ?>
 
 <?php if ($isTool): ?>
   <div id="errorModal" class="error-modal" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
     <div class="error-modal-content">
       <div class="error-modal-header">
-        <h3 id="errorModalTitle"><i class="fas fa-exclamation-triangle"></i> <?php echo e($ui['attention']); ?></h3>
+        <h3 id="errorModalTitle"><?php echo icon('alert'); ?> <?php echo e($ui['attention']); ?></h3>
         <button type="button" class="error-modal-close" aria-label="<?php echo e($ui['close']); ?>">
-          <i class="fas fa-times"></i>
+          <?php echo icon('x'); ?>
         </button>
       </div>
       <div class="error-modal-body">
@@ -200,52 +204,86 @@ if ($slug !== '') {
   </div>
 
   <div class="app-container">
+    <a class="brand" href="<?php echo e(page_path($lang, '')); ?>"><?php echo $brandMark; ?><span>COMPRESS</span></a>
+
     <div class="app-title">
-      <a class="app-title-text" href="<?php echo e(page_path($lang, '')); ?>"><i class="fas fa-images"></i> COMPRESS</a>
       <h1 id="tagline" class="app-h1"><?php echo e($notFound ? $ui['not_found'] : $page['h1']); ?></h1>
       <p id="tagline2" class="app-sub"><?php echo e($page['tagline']); ?></p>
-      <p id="dragNotice" class="app-sub" style="display: none;"><?php echo e($ui['drag_compare']); ?></p>
+      <p id="dragNotice" class="drag-notice" style="display: none;"><?php echo icon('split'); ?> <?php echo e($ui['drag_compare']); ?></p>
     </div>
 
     <div class="zoom-controls" id="zoomControls" style="display: none">
       <button type="button" class="zoom-btn" id="zoomIn" aria-label="<?php echo e($ui['zoom_in']); ?>" title="<?php echo e($ui['zoom_in']); ?>">
-        <i class="fas fa-search-plus"></i>
+        <?php echo icon('zoom-in'); ?>
       </button>
       <button type="button" class="zoom-btn" id="zoomOut" aria-label="<?php echo e($ui['zoom_out']); ?>" title="<?php echo e($ui['zoom_out']); ?>">
-        <i class="fas fa-search-minus"></i>
+        <?php echo icon('zoom-out'); ?>
       </button>
       <button type="button" class="zoom-btn" id="resetZoom" aria-label="<?php echo e($ui['fit']); ?>" title="<?php echo e($ui['fit']); ?>">
-        <i class="fas fa-expand"></i>
+        <?php echo icon('fit'); ?>
       </button>
     </div>
 
     <div class="canvas-container">
       <canvas id="comparisonCanvas" style="display: none;"></canvas>
-      <div class="comparison-slider" id="comparisonSlider" style="display: none"></div>
+      <div class="comparison-slider" id="comparisonSlider" style="display: none">
+        <span class="side-label side-before"><?php echo e($ui['original']); ?></span>
+        <span class="side-label side-after"><?php echo e($ui['optimized']); ?></span>
+      </div>
 
       <div class="upload-section" id="dropZone">
-        <h2><i class="fas fa-cloud-upload-alt"></i> <?php echo e($ui['upload_title']); ?></h2>
-        <div class="upload-icon"><i class="fas fa-images"></i></div>
-        <p><?php echo e($ui['drag_drop']); ?></p>
+        <div class="drop-art" aria-hidden="true">
+          <svg class="drop-scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="dsSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1f2f6e" />
+                <stop offset="0.62" stop-color="#9b2a2c" />
+                <stop offset="1" stop-color="#f2b13a" />
+              </linearGradient>
+              <clipPath id="dsLeft"><rect width="200" height="220" /></clipPath>
+              <clipPath id="dsRight"><rect x="200" width="200" height="220" /></clipPath>
+            </defs>
+            <g clip-path="url(#dsLeft)">
+              <rect width="400" height="220" fill="url(#dsSky)" />
+              <circle cx="232" cy="132" r="34" fill="#fde3a1" />
+              <path d="M0 160 C70 128 120 150 190 136 S320 118 400 146 V220 H0Z" fill="#3a1d2a" />
+              <path d="M0 186 C90 166 170 190 250 176 S360 166 400 178 V220 H0Z" fill="#140f17" />
+            </g>
+            <g clip-path="url(#dsRight)">
+              <rect width="400" height="74" fill="#1f2f6e" />
+              <rect y="74" width="400" height="34" fill="#53285a" />
+              <rect y="108" width="400" height="28" fill="#9b2a2c" />
+              <rect y="136" width="400" height="84" fill="#e2913a" />
+              <circle cx="232" cy="132" r="34" fill="#fde3a1" />
+              <path d="M0 160 C70 128 120 150 190 136 S320 118 400 146 V220 H0Z" fill="#3a1d2a" />
+              <path d="M0 186 C90 166 170 190 250 176 S360 166 400 178 V220 H0Z" fill="#140f17" />
+            </g>
+            <line x1="200" y1="0" x2="200" y2="220" stroke="#f4f2ec" stroke-width="2" />
+          </svg>
+          <span class="drop-tag drop-tag-before"><?php echo e($ui['original']); ?> <b dir="ltr">3.2 MB</b></span>
+          <span class="drop-tag drop-tag-after"><?php echo e($ui['optimized']); ?> <b dir="ltr">310 KB</b></span>
+        </div>
+        <h2><?php echo e($ui['upload_title']); ?></h2>
+        <p class="drop-line"><?php echo e($ui['drag_drop']); ?></p>
         <input type="file" id="fileInput" class="file-input"
           accept="image/jpeg,image/jpg,image/png,image/webp,image/bmp" multiple />
         <button type="button" class="browse-btn" id="browseBtn">
-          <i class="fas fa-folder-open"></i> <?php echo e($ui['browse']); ?>
+          <?php echo icon('upload'); ?> <?php echo e($ui['browse']); ?>
         </button>
-        <p><?php echo e($ui['supports']); ?></p>
-        <p class="upload-hint"><?php echo e($ui['hint']); ?></p>
+        <p class="drop-meta"><?php echo e($ui['supports']); ?></p>
+        <p class="drop-meta upload-hint"><?php echo e($ui['hint']); ?></p>
       </div>
     </div>
 
     <div class="image-gallery" id="imageGallery" style="display: none;">
       <div class="gallery-header">
-        <h3><i class="fas fa-images"></i> <span id="galleryTitle"><?php echo e($ui['uploaded']); ?></span></h3>
+        <h3 id="galleryTitle"><?php echo e($ui['uploaded']); ?></h3>
         <div class="gallery-actions">
-          <button type="button" class="add-more-btn" id="addMoreBtn" title="<?php echo e($ui['add_title']); ?>">
-            <i class="fas fa-plus"></i> <?php echo e($ui['add']); ?>
+          <button type="button" class="ghost-btn add-more-btn" id="addMoreBtn" title="<?php echo e($ui['add_title']); ?>">
+            <?php echo icon('plus'); ?> <?php echo e($ui['add']); ?>
           </button>
-          <button type="button" class="clear-all-btn" id="clearAllBtn">
-            <i class="fas fa-trash"></i> <?php echo e($ui['clear_all']); ?>
+          <button type="button" class="ghost-btn clear-all-btn" id="clearAllBtn">
+            <?php echo icon('trash'); ?> <?php echo e($ui['clear_all']); ?>
           </button>
         </div>
       </div>
@@ -257,10 +295,10 @@ if ($slug !== '') {
     <div class="control-panel hidden" id="controlPanel">
       <div class="panel-section">
         <div class="setting-group">
-          <label for="formatSelect"><i class="fas fa-image"></i> <?php echo e($ui['format']); ?></label>
+          <label for="formatSelect"><?php echo e($ui['format']); ?></label>
           <div class="format-controls">
             <select id="formatSelect"></select>
-            <button type="button" class="btn btn-secondary" id="applyToAllBtn" style="display: none; background: #4cc9f0;"
+            <button type="button" class="ghost-btn" id="applyToAllBtn" style="display: none;"
               title="<?php echo e($ui['apply_all_title']); ?>">
               <?php echo e($ui['apply_all']); ?>
             </button>
@@ -269,7 +307,7 @@ if ($slug !== '') {
 
         <div class="setting-group size-group">
           <div>
-            <label for="resizeSelect"><i class="fas fa-expand-arrows-alt"></i> <?php echo e($ui['max_size']); ?></label>
+            <label for="resizeSelect"><?php echo e($ui['max_size']); ?></label>
             <select id="resizeSelect">
               <option value="0"><?php echo e($ui['size_original']); ?></option>
               <option value="3840">3840 px (4K)</option>
@@ -280,7 +318,7 @@ if ($slug !== '') {
             </select>
           </div>
           <div>
-            <label for="targetSelect"><i class="fas fa-weight-hanging"></i> <?php echo e($ui['target_size']); ?></label>
+            <label for="targetSelect"><?php echo e($ui['target_size']); ?></label>
             <select id="targetSelect">
               <option value="0"><?php echo e($ui['off']); ?></option>
               <option value="20"><?php echo e(fill($ui['under'], ['size' => '20 KB'])); ?></option>
@@ -294,63 +332,63 @@ if ($slug !== '') {
         </div>
 
         <div class="setting-group quality-group">
-          <label for="qualitySlider"><i class="fas fa-bullseye"></i> <span id="qualityLabel"><?php echo e($ui['quality']); ?></span>:
-            <span id="qualityValue">60</span>%</label>
-          <div class="slider-container">
-            <input type="range" id="qualitySlider" min="40" max="100" value="60" />
-            <div class="value-display" id="qualityDisplay">60%</div>
-          </div>
+          <label for="qualitySlider" class="quality-label">
+            <span><span id="qualityLabel"><?php echo e($ui['quality']); ?></span><span class="q-num"> · <span id="qualityValue">60</span>%</span></span>
+            <span class="value-display" id="qualityDisplay">60%</span>
+          </label>
+          <input type="range" id="qualitySlider" min="40" max="100" value="60" />
         </div>
       </div>
 
       <div class="panel-section">
         <div class="stats">
           <div class="stat-item stat-item1">
-            <div class="stat-label"><i class="fas fa-image"></i> <?php echo e($ui['original']); ?></div>
+            <div class="stat-label"><?php echo e($ui['original']); ?></div>
             <div class="stat-value-large" id="originalSize">0 KB</div>
             <div class="stat-sub" id="originalMeta"></div>
           </div>
           <div class="stat-item stat-item2">
-            <div class="stat-label"><i class="fas fa-compress-alt"></i> <?php echo e($ui['optimized']); ?></div>
+            <div class="stat-label"><?php echo e($ui['optimized']); ?></div>
             <div class="stat-value-large" id="optimizedSize">0 KB</div>
             <div class="stat-sub" id="optimizedMeta"></div>
           </div>
+          <div class="saved-figure" id="savedFigure" aria-live="polite"></div>
         </div>
       </div>
 
       <div class="panel-section">
         <div class="actions">
           <button type="button" class="btn download-btn" id="downloadBtn" disabled aria-label="<?php echo e($ui['download']); ?>">
-            <i class="fas fa-download"></i> <span id="downloadBtnText"><?php echo e($ui['download']); ?></span>
+            <?php echo icon('download'); ?> <span id="downloadBtnText"><?php echo e($ui['download']); ?></span>
           </button>
         </div>
       </div>
     </div>
 
     <div class="info-box">
-      <i class="fas fa-lock"></i> <?php echo e($ui['private_note']); ?>
-      <a href="#learn" class="learn-link"><?php echo e($ui['how_it_works']); ?> &darr;</a>
+      <?php echo icon('lock'); ?> <span><?php echo e($ui['private_note']); ?></span>
+      <a href="#learn" class="learn-link"><?php echo e($ui['how_it_works']); ?> <?php echo icon('arrow-down'); ?></a>
     </div>
   </div>
 
   <div class="floating-download-btn" id="floatingDownloadBtn" style="display: none;">
     <button type="button" class="floating-btn" title="<?php echo e($ui['download']); ?>" aria-label="<?php echo e($ui['download']); ?>" disabled>
-      <i class="fas fa-download"></i>
+      <?php echo icon('download'); ?>
     </button>
   </div>
 
   <main class="page-content" id="learn">
     <?php if (!empty($page['intro'])): ?>
-      <section class="content-card">
+      <section class="content-card intro">
         <h2><?php echo e($slug === '' && $lang === 'en' ? 'Compress images online, privately' : $page['h1']); ?></h2>
-        <p><?php echo e($page['intro']); ?></p>
+        <p class="lead"><?php echo e($page['intro']); ?></p>
         <h3><?php echo e($page['howto'] ?? ('How to ' . lcfirst($page['h1']))); ?></h3>
         <ol class="steps">
           <?php foreach ($page['steps'] as $step): ?>
             <li><?php echo e($step); ?></li>
           <?php endforeach; ?>
         </ol>
-        <p><a href="#" class="btn-start" data-scroll-top><?php echo e($ui['start']); ?> &uarr;</a></p>
+        <p><a href="#" class="btn-start" data-scroll-top><?php echo icon('arrow-up'); ?> <?php echo e($ui['start']); ?></a></p>
       </section>
     <?php endif; ?>
 
@@ -372,7 +410,7 @@ if ($slug !== '') {
         <h2><?php echo e($ui['faq_title']); ?></h2>
         <?php foreach ($page['faqs'] as $faq): ?>
           <details>
-            <summary><?php echo e($faq['q']); ?></summary>
+            <summary><?php echo e($faq['q']); ?><?php echo icon('plus', 'faq-mark'); ?></summary>
             <p><?php echo $faq['a']; /* trusted copy */ ?></p>
           </details>
         <?php endforeach; ?>
@@ -383,14 +421,14 @@ if ($slug !== '') {
       <h2><?php echo e($ui['more_tools']); ?></h2>
       <ul>
         <?php foreach ($toolPages as $key => $tp): if ($key === $slug) continue; ?>
-          <li><a href="<?php echo e(page_path($lang, $key)); ?>"><?php echo e($tp['nav']); ?></a></li>
+          <li><a href="<?php echo e(page_path($lang, $key)); ?>"><span><?php echo e($tp['nav']); ?></span><?php echo icon('arrow-right'); ?></a></li>
         <?php endforeach; ?>
       </ul>
     </nav>
   </main>
 <?php else: ?>
   <header class="info-header">
-    <a class="app-title-text" href="/"><i class="fas fa-images"></i> COMPRESS</a>
+    <a class="brand" href="/"><?php echo $brandMark; ?><span>COMPRESS</span></a>
     <a class="btn-start" href="/">Compress images</a>
   </header>
   <main class="page-content info-page">
@@ -410,7 +448,6 @@ if ($slug !== '') {
       <a href="<?php echo e($config['repo_url']); ?>" target="_blank" rel="noopener"><?php echo e($ui['open_source']); ?></a>
     </nav>
     <nav class="lang-links" aria-label="<?php echo e($ui['language']); ?>">
-      <i class="fas fa-globe" aria-hidden="true"></i>
       <?php foreach (site_languages() as $code => $hreflang):
           $href = $alternates[$code] ?? ($base . page_path($code, ''));
           $href = substr($href, strlen($base)); ?>
@@ -428,7 +465,7 @@ if ($slug !== '') {
   <script src="/vendor/jszip.min.js" defer></script>
   <script src="/vendor/pako.min.js" defer></script>
   <script src="/vendor/UPNG.js" defer></script>
-  <script src="/scripts/app.js?v=4" defer></script>
+  <script src="/scripts/app.js?v=5" defer></script>
 <?php endif; ?>
 </body>
 

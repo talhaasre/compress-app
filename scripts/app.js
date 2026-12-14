@@ -30,6 +30,8 @@
 
   // ------------------------------------------------------------------- DOM
   const $ = (id) => document.getElementById(id);
+  /** A line icon from the inline sprite in the page (see inc/icons.php). */
+  const icon = (name, cls = '') => `<svg class="i${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
   const canvas = $('comparisonCanvas');
   const ctx = canvas.getContext('2d');
   const fileInput = $('fileInput');
@@ -50,6 +52,7 @@
   const originalMeta = $('originalMeta');
   const optimizedSize = $('optimizedSize');
   const optimizedMeta = $('optimizedMeta');
+  const savedFigure = $('savedFigure');
   const downloadBtn = $('downloadBtn');
   const downloadBtnText = $('downloadBtnText');
   const controlPanel = $('controlPanel');
@@ -350,6 +353,7 @@
   }
 
   function showUploadPage() {
+    document.body.classList.remove('has-images');
     dropZone.classList.remove('hidden');
     canvas.style.display = 'none';
     comparisonSlider.style.display = 'none';
@@ -363,6 +367,7 @@
   }
 
   function showCanvasPage() {
+    document.body.classList.add('has-images');
     dropZone.classList.add('hidden');
     canvas.style.display = 'block';
     comparisonSlider.style.display = 'block';
@@ -426,6 +431,7 @@
     if (!r) {
       optimizedSize.textContent = '…';
       optimizedMeta.textContent = t('compressing');
+      savedFigure.textContent = '';
       originalMeta.textContent = item.img ? `${item.img.naturalWidth}×${item.img.naturalHeight}` : '';
       return;
     }
@@ -435,9 +441,9 @@
     let meta = `${r.width}×${r.height} · ${FORMAT_NAMES[r.format] || ''}`;
     if (r.keptOriginal) meta = (parseInt(targetSelect.value, 10) > 0 ? t('kept_target') : t('kept'));
     else if (r.missedTarget) meta = t('missed', { dims: `${r.width}×${r.height}` });
-    else if (saved > 0) meta = `−${(saved * 100).toFixed(0)}% · ` + meta;
-    else meta = t('larger', { p: (-saved * 100).toFixed(0) }) + ' · ' + meta;
+    else if (saved <= 0) meta = t('larger', { p: (-saved * 100).toFixed(0) }) + ' · ' + meta;
     optimizedMeta.textContent = meta;
+    savedFigure.textContent = !r.keptOriginal && saved > 0 ? `−${(saved * 100).toFixed(0)}%` : '';
     optimizedMeta.classList.toggle('is-worse', (!r.keptOriginal && saved <= 0) || r.missedTarget);
     if (images[selected] === item) updateQualityUI(item);
   }
@@ -483,10 +489,10 @@
           <img src="${it.thumbUrl}" alt="${escapeHtml(it.name)}" loading="lazy" />
           <div class="gallery-overlay">
             <button type="button" class="download-individual-btn" data-action="download" title="${escapeHtml(t('download_this'))}" aria-label="${escapeHtml(t('download_this'))}: ${escapeHtml(it.name)}">
-              <i class="fas fa-download"></i>
+              ${icon('download')}
             </button>
             <button type="button" class="remove-btn" data-action="remove" title="${escapeHtml(t('remove_this'))}" aria-label="${escapeHtml(t('remove_this'))}: ${escapeHtml(it.name)}">
-              <i class="fas fa-times"></i>
+              ${icon('x')}
             </button>
           </div>
         </div>
@@ -608,6 +614,7 @@
     optimizedSize.textContent = '0 KB';
     originalMeta.textContent = '';
     optimizedMeta.textContent = '';
+    savedFigure.textContent = '';
     setDownloadEnabled(false);
     showUploadPage();
   }
@@ -627,10 +634,10 @@
 
     if (unsupported.length || oversized.length || excess.length) {
       const sections = [];
-      if (excess.length) sections.push({ icon: 'fa-minus-circle text-secondary', title: t('too_many', { n: MAX_FILES }), files: excess.map((f) => f.name), ok: false });
-      if (oversized.length) sections.push({ icon: 'fa-exclamation-triangle text-warning', title: t('too_large'), files: oversized.map((f) => `${f.name} (${formatFileSize(f.size)})`), ok: false });
-      if (unsupported.length) sections.push({ icon: 'fa-times-circle text-danger', title: t('unsupported'), files: unsupported.map((f) => f.name), ok: false });
-      if (accepted.length) sections.push({ icon: 'fa-check-circle text-success', title: t('ready'), files: accepted.map((f) => `${f.name} (${formatFileSize(f.size)})`), ok: true });
+      if (excess.length) sections.push({ icon: 'skip', tone: 'text-secondary', title: t('too_many', { n: MAX_FILES }), files: excess.map((f) => f.name), ok: false });
+      if (oversized.length) sections.push({ icon: 'alert', tone: 'text-warning', title: t('too_large'), files: oversized.map((f) => `${f.name} (${formatFileSize(f.size)})`), ok: false });
+      if (unsupported.length) sections.push({ icon: 'no', tone: 'text-danger', title: t('unsupported'), files: unsupported.map((f) => f.name), ok: false });
+      if (accepted.length) sections.push({ icon: 'ok', tone: 'text-success', title: t('ready'), files: accepted.map((f) => `${f.name} (${formatFileSize(f.size)})`), ok: true });
       pendingFiles = accepted;
       showFileProblems(sections, accepted.length > 0);
       return;
@@ -665,8 +672,8 @@
   function showFileProblems(sections, canContinue) {
     const body = sections.map((s) => `
       <div class="error-section">
-        <h4><i class="fas ${s.icon}"></i> ${escapeHtml(s.title)}</h4>
-        ${s.files.map((f) => `<div class="file-item ${s.ok ? 'valid' : 'invalid'}"><i class="fas ${s.ok ? 'fa-check text-success' : 'fa-times text-danger'}"></i> ${escapeHtml(f)}</div>`).join('')}
+        <h4>${icon(s.icon, s.tone)} ${escapeHtml(s.title)}</h4>
+        ${s.files.map((f) => `<div class="file-item ${s.ok ? 'valid' : 'invalid'}">${s.ok ? icon('check', 'text-success') : icon('x', 'text-danger')} ${escapeHtml(f)}</div>`).join('')}
       </div>`).join('');
     $('errorMessage').innerHTML = body;
     $('errorModalFooter').innerHTML = canContinue
@@ -712,9 +719,10 @@
   async function downloadOne(index, button) {
     const item = images[index];
     if (!item) return;
-    const icon = button && button.querySelector('i');
-    if (icon) icon.className = 'fas fa-spinner fa-spin';
-    if (button) button.disabled = true;
+    if (button) {
+      button.disabled = true;
+      button.classList.add('is-busy');
+    }
     try {
       await compressImage(item);
       saveBlob(item.result.blob, outputName(item));
@@ -722,8 +730,10 @@
     } catch (err) {
       showMessage(t('err_download'), err.message || String(err));
     } finally {
-      if (icon) icon.className = 'fas fa-download';
-      if (button) button.disabled = false;
+      if (button) {
+        button.disabled = false;
+        button.classList.remove('is-busy');
+      }
       updateGallery();
     }
   }
@@ -731,10 +741,9 @@
   async function downloadAll() {
     if (!images.length || busy) return;
     if (images.length === 1) {
-      const icon = floatingBtn.querySelector('i');
-      icon.className = 'fas fa-spinner fa-spin';
+      floatingBtn.classList.add('is-busy');
       await downloadOne(0, null);
-      icon.className = 'fas fa-download';
+      floatingBtn.classList.remove('is-busy');
       return;
     }
     if (typeof JSZip === 'undefined') {
@@ -743,8 +752,8 @@
     }
     busy = true;
     setDownloadEnabled(false);
-    const floatingIcon = floatingBtn.querySelector('i');
-    floatingIcon.className = 'fas fa-spinner fa-spin';
+    floatingBtn.classList.add('is-busy');
+    downloadBtn.classList.add('is-busy');
     try {
       const zip = new JSZip();
       const used = new Set();
@@ -776,7 +785,8 @@
       showMessage(t('err_download'), err.message || String(err));
     } finally {
       busy = false;
-      floatingIcon.className = 'fas fa-download';
+      floatingBtn.classList.remove('is-busy');
+      downloadBtn.classList.remove('is-busy');
       setDownloadEnabled(true);
       updateDownloadLabel();
       updateGallery();
@@ -790,6 +800,7 @@
     item.quality = parseInt(qualitySlider.value, 10);
     updateQualityUI(item);
     optimizedMeta.textContent = t('compressing');
+    savedFigure.textContent = '';
     scheduleRender(180);
   });
 

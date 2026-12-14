@@ -15,7 +15,7 @@ return [
         'format' => 'Biçim',
         'apply_all' => 'Tümüne uygula',
         'apply_all_title' => 'Bu biçimi ve kaliteyi tüm görsellerde kullan',
-        'applied' => 'Uygulandı!',
+        'applied' => 'Uygulandı',
         'max_size' => 'Maks. boyut',
         'size_original' => 'Orijinal',
         'target_size' => 'Hedef boyut',
