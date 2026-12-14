@@ -15,7 +15,7 @@ return [
         'format' => 'Format',
         'apply_all' => 'Appliquer à tout',
         'apply_all_title' => 'Utiliser ce format et cette qualité pour toutes les images',
-        'applied' => 'Appliqué !',
+        'applied' => 'Appliqué',
         'max_size' => 'Taille max.',
         'size_original' => 'Originale',
         'target_size' => 'Poids cible',

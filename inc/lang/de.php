@@ -15,7 +15,7 @@ return [
         'format' => 'Format',
         'apply_all' => 'Für alle',
         'apply_all_title' => 'Dieses Format und diese Qualität für alle Bilder verwenden',
-        'applied' => 'Übernommen!',
+        'applied' => 'Übernommen',
         'max_size' => 'Max. Größe',
         'size_original' => 'Original',
         'target_size' => 'Zielgröße',

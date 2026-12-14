@@ -47,7 +47,7 @@ return [
         'preset' => [],
         'intro' => 'COMPRESS makes JPG, PNG, WebP and BMP images smaller so they load faster, fit email and upload limits, and take less space. Drop in up to 10 images, check the before-and-after with the slider, and download one image or a ZIP. ' . $privacyLine,
         'steps' => [
-            'Drop your images on the page, click Browse Files, or paste a screenshot with Ctrl/Cmd + V.',
+            'Drop your images on the page, click Choose images, or paste a screenshot with Ctrl/Cmd + V.',
             'Drag the slider across the preview to compare. Change the format, quality, max size or target file size if you want.',
             'Click Download to save the image, or a ZIP when you compressed several.',
         ],

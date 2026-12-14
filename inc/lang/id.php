@@ -15,7 +15,7 @@ return [
         'format' => 'Format',
         'apply_all' => 'Terapkan ke semua',
         'apply_all_title' => 'Gunakan format dan kualitas ini untuk semua gambar',
-        'applied' => 'Diterapkan!',
+        'applied' => 'Diterapkan',
         'max_size' => 'Ukuran maks.',
         'size_original' => 'Asli',
         'target_size' => 'Target ukuran',
